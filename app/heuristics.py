@@ -407,7 +407,7 @@ def evaluate(
             add("subdomains", "Cadena muy larga de subdominios, técnica común para esconder el dominio real.", 10)
         elif ext.subdomain and ext.subdomain.count(".") >= 2:
             add("subdomains", "Muchos subdominios anidados, técnica común para imitar marcas.", 5)
-        if reg_domain in SHORTENERS:
+        if reg_domain in SHORTENERS and not unresolved_shortener and hops > 0:
             add("nested_shortener", "El destino final es otro acortador de URL (encadenamiento para ocultar el destino).", 10)
 
         # Suplantación de marca: la marca aparece en el host pero el dominio registrable no es suyo.
