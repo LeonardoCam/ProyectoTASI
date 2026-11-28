@@ -32,6 +32,7 @@ _extract = tldextract.TLDExtract(suffix_list_urls=())
 SHORTENERS = {
     "bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly", "cutt.ly",
     "rebrand.ly", "shorturl.at", "tiny.cc", "rb.gy", "bl.ink", "t.ly", "lnkd.in", "s.id",
+    "x.gd", "v.gd", "bit.do", "clck.ru", "aka.ms", "youtu.be", "g.co",
 }
 SUSPICIOUS_TLDS = {
     "zip", "mov", "top", "xyz", "tk", "ml", "ga", "cf", "gq", "click", "country",

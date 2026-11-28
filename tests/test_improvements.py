@@ -192,3 +192,32 @@ def test_open_redirect_parameter_detection():
     url_open_red = "https://sitio-portal.com/login?redirect=https://evil-phish.xyz/harvest"
     score, f = h.evaluate(url_open_red, hops=0, domain_age_days=200)
     assert "open_redirect_param" in ids(f)
+
+
+def test_unresolved_shortener_on_zero_hops(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import api, domain_info, resolver, reputation
+
+    async def fake_expand(url, transport=None):
+        return resolver.Expansion(final_url=url, chain=[url], status_code=404)
+
+    async def fake_age(dom):
+        return 5000
+
+    async def fake_rep(url):
+        return False
+
+    monkeypatch.setattr(resolver, "expand", fake_expand)
+    monkeypatch.setattr(domain_info, "domain_age_days", fake_age)
+    monkeypatch.setattr(reputation, "is_flagged", fake_rep)
+    api.cache.clear()
+    api.limiter.per_minute = 0
+
+    client = TestClient(api.app)
+    r = client.post("/api/v1/expand", json={"url": "https://bit.ly/no-redir-404"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["hops"] == 0
+    assert body["risk_score"] >= 35
+    assert body["risk_level"] in ("MEDIO", "ALTO")
+    assert "unresolved_shortener" in [f["id"] for f in body["factors"]]

@@ -181,7 +181,7 @@ async def _expand(req: URLRequest, request: Request):
                       unresolved_shortener: bool = False) -> dict:
         host = (urlsplit(final_url).hostname or "").lower()
         domain = heuristics.registrable_domain(host)
-        if not visited and domain in heuristics.SHORTENERS:
+        if (not visited or hops == 0) and domain in heuristics.SHORTENERS:
             unresolved_shortener = True
         tasks = [domain_info.domain_age_days(domain), reputation.is_flagged(final_url)]
         if vt is None:
