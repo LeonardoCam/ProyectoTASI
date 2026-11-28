@@ -221,3 +221,28 @@ def test_unresolved_shortener_on_zero_hops(monkeypatch):
     assert body["risk_score"] >= 35
     assert body["risk_level"] in ("MEDIO", "ALTO")
     assert "unresolved_shortener" in [f["id"] for f in body["factors"]]
+
+
+def test_cloaking_redirect_detection():
+    # Dominio phishing que redirige (cloaking) al sitio legítimo real: no debe blanquearse a 0
+    score, f = h.evaluate(
+        "https://allegrolokalnie.pl/",
+        hops=1,
+        domain_age_days=2805,
+        cert_age_days=120,
+        security_headers={"hsts": True, "csp": True},
+        origin_url="https://allegrolokalnie.kup-aukcje9273.lol",
+    )
+    assert "cloaking_redirect" in ids(f)
+    assert "cert_established" not in ids(f)
+    assert "tranco_trusted" not in ids(f)
+    assert score >= 45
+
+    # Acortador legítimo (bit.ly) hacia dominio legítimo NO debe disparar cloaking_redirect
+    score_ok, f_ok = h.evaluate(
+        "https://www.yahoo.com/",
+        hops=2,
+        domain_age_days=8000,
+        origin_url="https://bit.ly/abc",
+    )
+    assert "cloaking_redirect" not in ids(f_ok)

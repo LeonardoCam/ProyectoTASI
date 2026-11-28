@@ -183,7 +183,10 @@ async def _expand(req: URLRequest, request: Request):
         domain = heuristics.registrable_domain(host)
         if (not visited or hops == 0) and domain in heuristics.SHORTENERS:
             unresolved_shortener = True
-        tasks = [domain_info.domain_age_days(domain), reputation.is_flagged(final_url)]
+        tasks = [
+            domain_info.domain_age_days(domain),
+            reputation.is_flagged(chain or [final_url]),
+        ]
         if vt is None:
             tasks.append(threat_intel.virustotal(final_url))
         if final_url.startswith("https://"):
@@ -204,6 +207,7 @@ async def _expand(req: URLRequest, request: Request):
             content_disposition=content_disposition,
             ml_result=ml_eval,
             unresolved_shortener=unresolved_shortener,
+            origin_url=chain[0] if chain else None,
         )
         u_parts = urlsplit(final_url)
         u_ext = heuristics._extract(host)

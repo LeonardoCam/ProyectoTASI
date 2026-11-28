@@ -36,7 +36,7 @@ SHORTENERS = {
 }
 SUSPICIOUS_TLDS = {
     "zip", "mov", "top", "xyz", "tk", "ml", "ga", "cf", "gq", "click", "country",
-    "work", "support", "rest", "icu", "cam", "monster", "tech",
+    "work", "support", "rest", "icu", "cam", "monster", "tech", "lol", "cfd", "sbs", "buzz",
 }
 
 # Palabras de "acción" típicas de phishing. Se comparan por TOKEN completo (no subcadena):
@@ -272,6 +272,7 @@ def evaluate(
     content_disposition: Optional[str] = None,
     ml_result: Optional[dict] = None,
     unresolved_shortener: bool = False,
+    origin_url: Optional[str] = None,
 ) -> tuple[int, list[dict]]:
     """Devuelve (puntaje 0-100, factores). Todo factor que suma puntos queda justificado."""
     parts = urlsplit(final_url)
@@ -316,6 +317,40 @@ def evaluate(
     restricted = any(reg_domain == s or reg_domain.endswith("." + s) for s in RESTRICTED_SUFFIXES)
     is_shortener_domain = reg_domain in SHORTENERS
     is_free_host = any(reg_domain == f or host.endswith("." + f) or f in host for f in FREE_HOSTING)
+
+    # --- Detección de Cloaking (origen sospechoso no-acortador que redirige a otro dominio para evadir escáneres)
+    cloaking_detected = False
+    if origin_url and hops > 0:
+        orig_host = (urlsplit(origin_url).hostname or "").lower()
+        orig_reg = registrable_domain(orig_host)
+        if (
+            orig_reg
+            and orig_reg != reg_domain
+            and orig_reg not in SHORTENERS
+            and not tranco.is_tranco_top(orig_reg)
+        ):
+            orig_ext = _extract(orig_host)
+            orig_tld = orig_ext.suffix.lower()
+            orig_dom = orig_ext.domain.lower()
+            orig_dom_clean = re.sub(r"[-_]", "", orig_dom)
+            orig_entropy = shannon_entropy(orig_dom_clean)
+            orig_has_digits = any(c.isdigit() for c in orig_dom_clean)
+            orig_has_letters = any(c.isalpha() for c in orig_dom_clean)
+            orig_suspicious = (
+                orig_tld in SUSPICIOUS_TLDS
+                or (len(orig_dom_clean) >= 8 and orig_has_digits and orig_has_letters and orig_entropy >= 3.15)
+                or any(b in orig_host for b in BRANDS)
+                or orig_host.startswith("xn--")
+                or ".xn--" in orig_host
+            )
+            if orig_suspicious:
+                cloaking_detected = True
+                add(
+                    "cloaking_redirect",
+                    f"Evasión por redirección (cloaking): el dominio sospechoso de origen ({orig_reg}) redirigió a otro sitio externo ({reg_domain}).",
+                    45,
+                )
+
     is_trusted = (
         tranco.is_tranco_top(reg_domain)
         and not is_shortener_domain
@@ -323,6 +358,7 @@ def evaluate(
         and not threat_matches
         and not reputation_flagged
         and not unresolved_shortener
+        and not cloaking_detected
     )
 
     if unresolved_shortener:
@@ -344,7 +380,7 @@ def evaluate(
         add("age_lt_365", f"Dominio con menos de un año ({domain_age_days} días).", 8)
 
     # --- Antigüedad del Certificado SSL/TLS
-    if parts.scheme == "https" and cert_age_days is not None and not is_shortener_domain and not unresolved_shortener:
+    if parts.scheme == "https" and cert_age_days is not None and not is_shortener_domain and not unresolved_shortener and not cloaking_detected:
         if cert_age_days < 3 and not is_trusted and (domain_age_days is None or domain_age_days < 90):
             add("cert_very_young", f"Certificado SSL recién emitido ({cert_age_days} días): común en campañas activas de phishing.", 15)
         elif cert_age_days >= 60 and (domain_age_days is None or domain_age_days >= 180):
@@ -376,7 +412,7 @@ def evaluate(
             f"El destino apunta directamente a la descarga de un archivo ejecutable ({found_ext}), técnica común de malware.", 45)
 
     # --- Auditoría de Cabeceras de Seguridad Web
-    if security_headers and isinstance(security_headers, dict) and not is_shortener_domain and not unresolved_shortener:
+    if security_headers and isinstance(security_headers, dict) and not is_shortener_domain and not unresolved_shortener and not cloaking_detected:
         has_hsts = security_headers.get("hsts", False)
         has_csp = security_headers.get("csp", False)
         has_xfo = security_headers.get("x_frame_options", False)
