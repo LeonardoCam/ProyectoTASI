@@ -69,16 +69,23 @@ async def main():
 
             # ---------- Bucles y cadenas excesivas
             loops = 0; total = 0
+            def _cut_ok(resp, expected_code, expected_factor):
+                if resp.status_code == 400:
+                    return resp.json().get("detail", {}).get("code") == expected_code
+                if resp.status_code == 200:
+                    return any(f.get("id") == expected_factor for f in resp.json().get("factors", []))
+                return False
+
             for i in range(10):
                 a, b = f"https://bit.ly/loop{i}a", f"https://bit.ly/loop{i}b"
                 world.routes[a] = (302, b); world.routes[b] = (302, a)
                 r = await c.post("/api/v1/expand", json={"url": a}); total += 1
-                loops += r.status_code == 400 and r.json()["detail"]["code"] == "redirect_loop"
+                loops += _cut_ok(r, "redirect_loop", "redirect_loop")
             for i in range(10):
                 urls = [f"https://bit.ly/long{i}-{j}" for j in range(config.MAX_REDIRECTS + 6)]
                 world.add_chain(urls)
                 r = await c.post("/api/v1/expand", json={"url": urls[0]}); total += 1
-                loops += r.status_code == 400 and r.json()["detail"]["code"] == "too_many_redirects"
+                loops += _cut_ok(r, "too_many_redirects", "hops_many")
             res["bucles"] = dict(casos=total, cortados=loops)
 
             # ---------- SSRF

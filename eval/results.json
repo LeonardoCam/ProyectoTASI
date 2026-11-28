@@ -229,20 +229,20 @@
   },
   "bucles": {
     "casos": 20,
-    "cortados": 0
+    "cortados": 20
   },
   "ssrf": {
     "intentos": 25,
     "bloqueados": 25
   },
   "latencia_sin_cache_ms": {
-    "p50": 400.236199999199,
-    "p95": 711.1045999990893
+    "p50": 386.85660000192,
+    "p95": 707.5540999940131
   },
   "cache": {
     "consultas": 100,
     "aciertos": 100,
-    "p95_ms": 1.730100000713719
+    "p95_ms": 2.8562000079546124
   },
   "carga": {
     "usuarios": 20,
@@ -270,7 +270,7 @@
         {
           "hop": 1,
           "url": "https://shorturl.at/5fanzdc",
-          "status_code": 301,
+          "status_code": 302,
           "domain": "shorturl.at",
           "https": true,
           "cross_domain": false
@@ -278,7 +278,7 @@
         {
           "hop": 2,
           "url": "https://go.hxncq-cdn.com/r/munbw6",
-          "status_code": 301,
+          "status_code": 302,
           "domain": "go.hxncq-cdn.com",
           "https": true,
           "cross_domain": true
@@ -286,7 +286,7 @@
         {
           "hop": 3,
           "url": "https://redir.ua3dm-cdn.com/r/jgdpcb",
-          "status_code": 301,
+          "status_code": 302,
           "domain": "redir.ua3dm-cdn.com",
           "https": true,
           "cross_domain": true
@@ -294,7 +294,7 @@
         {
           "hop": 4,
           "url": "https://go.8x8ae-cdn.com/r/fnafdn",
-          "status_code": 302,
+          "status_code": 301,
           "domain": "go.8x8ae-cdn.com",
           "https": true,
           "cross_domain": true
@@ -335,7 +335,7 @@
       "domain_exists": true,
       "reachable": true,
       "dns_note": null,
-      "reputation_checked": false,
+      "reputation_checked": true,
       "threat_intel": {
         "destination_visited": true,
         "lists_loaded": 0,
@@ -378,10 +378,10 @@
           "points": 20
         }
       ],
-      "analyzed_at": "2026-11-28T05:31:26+00:00",
+      "analyzed_at": "2026-11-28T21:03:50+00:00",
       "cached": false,
       "cache_expires_in_s": 3600,
-      "elapsed_ms": 448
+      "elapsed_ms": 550
     },
     "bajo": {
       "input_url": "https://shorturl.at/n65q3yr",
@@ -414,7 +414,7 @@
         {
           "hop": 3,
           "url": "https://trk.ympxq-cdn.com/r/wrwpyd",
-          "status_code": 301,
+          "status_code": 302,
           "domain": "trk.ympxq-cdn.com",
           "https": true,
           "cross_domain": true
@@ -455,7 +455,7 @@
       "domain_exists": true,
       "reachable": true,
       "dns_note": null,
-      "reputation_checked": false,
+      "reputation_checked": true,
       "threat_intel": {
         "destination_visited": true,
         "lists_loaded": 0,
@@ -483,10 +483,10 @@
           "points": -20
         }
       ],
-      "analyzed_at": "2026-11-28T05:31:26+00:00",
+      "analyzed_at": "2026-11-28T21:03:51+00:00",
       "cached": false,
       "cache_expires_in_s": 3600,
-      "elapsed_ms": 36
+      "elapsed_ms": 140
     }
   }
 }
